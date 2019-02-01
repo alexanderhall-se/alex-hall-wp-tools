@@ -1,6 +1,6 @@
 <?php
 /*
-Plugin Name:  WP Clean output
+Plugin Name:  Alex Hall Wordpress tools
 Description:  Ta bort onödigt Wordpress-skit
 Version:      20190201
 Author:       Alexander Hall
