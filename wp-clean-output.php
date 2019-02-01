@@ -14,6 +14,7 @@ $ah_settings['remove_emojis'] = true;         // Ta bort emoji requests
 $ah_settings['remove_meta_generator'] = true; // Ta bort <meta name="generator" tagg (behövs endast om temat innehåller detta)
 // Ta bort Yoast HTML-kommentar om Yoast används (is_plugin_active(wordpress-seo))
 // TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
+// Länk till options-php o liknande hidden features
 
 /*****************************************************
  * Ta bort wp-embed-min.js request
