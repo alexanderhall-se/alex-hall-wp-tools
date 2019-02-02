@@ -6,18 +6,60 @@ Version:      20190201
 Author:       Alexander Hall
 Author URI:   https://alexanderhall.se/
 */
+// TO DO:
+// TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
+// Länk till options-php o liknande hidden features kanske
 
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
-
-include_once("settings.php");
-include_once("admin_page.php");
 
 // Behövs för att kunna veta om plugin är aktiverade
 include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
 
-// Ta bort Yoast HTML-kommentar om Yoast används (is_plugin_active(wordpress-seo))
-// TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
-// Länk till options-php o liknande hidden features
+/*****************************************************
+ * CONSTANTS
+ *****************************************************/
+define('AHWPT_ADMIN_PAGE_TITLE', 'Alex Hall Wordpress tools'); // Titel på inställningssidan
+define('AHWPT_ADMIN_SETTINGS_MENU_TITLE', 'Alex Hall WP tools'); // Titel i submenyn
+
+/*****************************************************
+ * Settings och default-värden (dessa vales skrivs över i settings.php!)
+ *****************************************************/
+ $ahwpt_settings = array(
+   'remove_wp-embed' => array(
+     'value' => false,
+     'desc' => 'Ta bort wp-embed-min.js request'
+   ),
+   'remove_emojis' => array(
+     'value' => false,
+     'desc' => 'Ta bort emoji requests'
+   ),
+   'remove_meta_generator' => array(
+     'value' => false,
+     'desc' => 'Ta bort <meta name="generator">-tagg (behövs endast om temat innehåller detta)'
+   ),
+   'fix_cf7_requests' => array(
+     'value' => false,
+     'desc' => 'Ta bort Contact Form 7 requests där de inte används',
+     'prerequisite' => is_plugin_active('contact-form-7/wp-contact-form-7.php'),
+     'if_not_applicable' => 'Detta påverkar endast om du har Contact Form 7 aktiverat'
+   ),
+   'cf7_allowed_pages' => array(
+     'value' => array(''),
+     'desc' => 'Slugs eller ID på sidor där Contact Form 7 får köra sin CSS och JS',
+     'prerequisite' => is_plugin_active('contact-form-7/wp-contact-form-7.php'),
+     'if_not_applicable' => 'Detta påverkar endast om du har Yoast SEO installerat'
+   )
+ );
+
+// Get settings
+include_once("settings.php");
+
+// Backend includes
+if (is_admin()){
+  include_once("admin_page.php");
+}
+
+// Do the things below...
 
 /*****************************************************
  * Ta bort wp-embed-min.js request
@@ -91,10 +133,29 @@ if ($ahwpt_settings['remove_meta_generator']['value']){
 }
 
 /*****************************************************
- * Ta bort YOAST HTML-kommentarer
+ * Ta bort Contact Form 7 requests
  *****************************************************/
-if ($ahwpt_settings['remove_yoast_html_comments']['value'] && is_plugin_active($ahwpt_settings['remove_yoast_html_comments']['prereqisite_plugin'])){
-  //remove_action('wp_head', 'wp_generator');
+if ($ahwpt_settings['fix_cf7_requests']['value'] && $ahwpt_settings['fix_cf7_requests']['prerequisite']){
+
+
+
+ // Ta bort Contact Form 7 requests som default
+ add_filter( 'wpcf7_load_js', '__return_false' );
+ add_filter( 'wpcf7_load_css', '__return_false' );
+
+ // Lägg till Contact Form 7 requests där de behövs
+ function ahwpt_fix_cf7_requests() {
+   global $ahwpt_settings;
+
+   // Kolla om den aktuella sidan skall ha ett kontaktformulär
+   foreach ($ahwpt_settings['cf7_allowed_pages']['value'] as $allowed_page){
+     if (is_page($allowed_page) && function_exists('wpcf7_enqueue_scripts') ) {
+       wpcf7_enqueue_scripts();
+       wpcf7_enqueue_styles();
+     }
+   }
+ }
+ add_action( 'wp_enqueue_scripts', 'ahwpt_fix_cf7_requests' );
 }
 
 ?>

@@ -1,10 +1,19 @@
 <?php
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
 
+// Skapa länk bland "Actions" i plugin-listan
+function ahwpt_plugin_settings_link( $links ){
+  $_link = '<a href="options-general.php?page=ahwpt_adminlink">Inställningar</a><!--'.print_r($links).'-->';
+  // Lägg till först i ordningen
+  array_unshift($links, $_link);
+  return $links;
+}
+add_filter( 'plugin_action_links_alex-hall-wp-tools/alex-hall-wp-tools.php', 'ahwpt_plugin_settings_link' );
+
 // Skapa länk i Inställningar-menyn
 function ahwpt_adminlink() {
 global $ahwpt_settings;
-	add_options_page( $ahwpt_settings['admin_page_title']['value'], 'AH Tools', 'manage_options', 'ahwpt_adminlink', 'ahwpt_options_page' );
+	add_options_page( AHWPT_ADMIN_PAGE_TITLE, AHWPT_ADMIN_SETTINGS_MENU_TITLE, 'manage_options', 'ahwpt_adminlink', 'ahwpt_options_page' );
 }
 add_action( 'admin_menu', 'ahwpt_adminlink' );
 
@@ -16,32 +25,40 @@ global $ahwpt_settings;
 
 ?>
 <div class="wrap">
-<h2><?php echo $ahwpt_settings['admin_page_title']['value'] ; ?></h2>
+<h2><?php echo AHWPT_ADMIN_PAGE_TITLE; ?></h2>
 
-<p><a href="plugin-editor.php?file=alex-hall-wp-tools%2Fsettings.php&plugin=alex-hall-wp-tools%2Falex-hall-wp-tools.php">Redigera dessa inställningar</a></p>
+<p><a href="plugin-editor.php?file=alex-hall-wp-tools%2Fsettings.php&plugin=alex-hall-wp-tools%2Falex-hall-wp-tools.php">Redigera dessa inställningar</a><br>
+Pga prestandaskäl så ändras dessa settings i PHP-filen settings.php och lagras ej i databasen.</p>
 
 <?php
 
+// Lista alla settings
 foreach($ahwpt_settings as $key => $data){
-
-  // Visa ej systeminställningar som saknar beskrivning
-  if (!isset($data['desc'])) continue;
-
-  // Bestäm om checkboxen skall vara ikryssad
-  $checked = $data['value'] ? "checked" : "";
 
   // Bestäm om denna option spelar någon roll.
   // TRUE om pluginet finns och inställningen därmed har någon effekt.
-  // FALSE om pluginet inte är aktivt eller om inställningen saknar 'prereqisite_plugin'.
-  $relevant = isset($data['prereqisite_plugin']) ? is_plugin_active($data['prereqisite_plugin']) : true;
+  // FALSE om pluginet inte är aktivt eller om inställningen saknar 'prerequisite'.
+  $relevant = $data['prerequisite'] ?? true;
 
-  if ($relevant){
+  $style = '';
+  $comment =  ' <samp>'.$key.'</samp> - ' . htmlentities($data['desc']);
 
-    echo '<p><label><input type="checkbox" name="'.$key.'" value="true" '.$checked.' disabled> '.$data['desc'].'</label></p>';
+  // Styla om ifall inställningen ej är applicerbar
+  if (!$relevant){
+    $style = ' style="opacity: 0.7;"';
+    $comment .= ' - <i>'.$data['if_not_applicable'].'</i>';
+  }
 
-  } else {
+  if (is_bool($data['value'])){ // Om värdet är en boolean, visa checkbox
 
-    echo '<p style="opacity: 0.7;"><label><input type="checkbox" name="'.$key.'" value="true" '.$checked.' disabled> '.$data['desc'].'</label> - <i>'.$data['if_not_applicable'].'</i></p>';
+    // Bestäm om checkboxen skall vara ikryssad
+    $checked = $data['value'] ? "checked" : "";
+
+    echo '<p'.$style.'><label><input type="checkbox" name="'.$key.'" value="true" '.$checked.' disabled>'.$comment.'</label></p>';
+
+  } else { // Om värdet är en array, vixa textbox
+
+    echo '<p'.$style.'>'.$comment.'<br><input type="text" name="" value="'.esc_attr(implode(", ", $data['value'])).'" style="width:100%" disabled></p>';
 
   }
 
