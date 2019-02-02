@@ -10,6 +10,10 @@ Author URI:   https://alexanderhall.se/
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
 
 include_once("settings.php");
+include_once("admin_page.php");
+
+// Behövs för att kunna veta om plugin är aktiverade
+include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
 
 // Ta bort Yoast HTML-kommentar om Yoast används (is_plugin_active(wordpress-seo))
 // TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
@@ -18,7 +22,7 @@ include_once("settings.php");
 /*****************************************************
  * Ta bort wp-embed-min.js request
  *****************************************************/
-if ($ah_settings['remove_wp-embed']){
+if ($ahwpt_settings['remove_wp-embed']['value']){
   add_action( 'wp_footer', function() {  wp_deregister_script( 'wp-embed' ); } );
 }
 
@@ -26,7 +30,7 @@ if ($ah_settings['remove_wp-embed']){
  * Ta bort emoji requests
  * kod tagen från https://wordpress.org/plugins/disable-emojis/
  *****************************************************/
-if ($ah_settings['remove_emojis']){
+if ($ahwpt_settings['remove_emojis']['value']){
   function disable_emojis() {
   	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
   	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
@@ -82,9 +86,15 @@ if ($ah_settings['remove_emojis']){
 /*****************************************************
  * Ta bort <meta name="generator" tagg
  *****************************************************/
-if ($ah_settings['remove_meta_generator']){
+if ($ahwpt_settings['remove_meta_generator']['value']){
   remove_action('wp_head', 'wp_generator');
 }
 
+/*****************************************************
+ * Ta bort YOAST HTML-kommentarer
+ *****************************************************/
+if ($ahwpt_settings['remove_yoast_html_comments']['value'] && is_plugin_active($ahwpt_settings['remove_yoast_html_comments']['prereqisite_plugin'])){
+  //remove_action('wp_head', 'wp_generator');
+}
 
 ?>
