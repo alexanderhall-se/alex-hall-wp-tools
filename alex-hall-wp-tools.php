@@ -9,9 +9,7 @@ Author URI:   https://alexanderhall.se/
 
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
 
-$ah_settings['remove_wp-embed'] = true;       // Ta bort wp-embed-min.js request
-$ah_settings['remove_emojis'] = true;         // Ta bort emoji requests
-$ah_settings['remove_meta_generator'] = true; // Ta bort <meta name="generator" tagg (behövs endast om temat innehåller detta)
+include "settings.php";
 // Ta bort Yoast HTML-kommentar om Yoast används (is_plugin_active(wordpress-seo))
 // TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
 // Länk till options-php o liknande hidden features
