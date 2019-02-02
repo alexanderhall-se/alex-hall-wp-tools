@@ -33,6 +33,10 @@ define('AHWPT_ADMIN_SETTINGS_MENU_TITLE', 'Alex Hall WP tools'); // Titel i subm
      'value' => false,
      'desc' => 'Ta bort emoji requests'
    ),
+   'remove_jquery_migrate' => array(
+     'value' => false,
+     'desc' => 'Ta bort jquery-migrate.min.js'
+   ),
    'remove_meta_generator' => array(
      'value' => false,
      'desc' => 'Ta bort <meta name="generator">-tagg (behövs endast om temat innehåller detta)'
@@ -123,6 +127,19 @@ if ($ahwpt_settings['remove_emojis']['value']){
 
   	return $urls;
   }
+}
+
+/*****************************************************
+ * Ta bort jquery-migrate.min.js
+ *****************************************************/
+if ($ahwpt_settings['remove_jquery_migrate']['value']){
+  function ahwpt_remove_jquery_migrate( &$scripts) {
+      if(!is_admin()) {
+          $scripts->remove( 'jquery');
+          $scripts->add( 'jquery', false, array( 'jquery-core' ), '1.12.4' );
+      }
+  }
+  add_filter( 'wp_default_scripts', 'ahwpt_remove_jquery_migrate' );
 }
 
 /*****************************************************
