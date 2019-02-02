@@ -17,11 +17,11 @@ global $ahwpt_settings;
 }
 add_action( 'admin_menu', 'ahwpt_adminlink' );
 
-// displays the page content
+// Display the page
 function ahwpt_options_page() {
 global $ahwpt_settings;
-    //must check that the user has the required capability
-    if (!current_user_can('manage_options')) wp_die( __('You do not have sufficient permissions to access this page.') );
+
+  if (!current_user_can('manage_options')) wp_die( __('Access denied.') );
 
 ?>
 <div class="wrap">
