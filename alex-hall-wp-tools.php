@@ -9,7 +9,8 @@ Author URI:   https://alexanderhall.se/
 
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
 
-include "settings.php";
+include_once("settings.php");
+
 // Ta bort Yoast HTML-kommentar om Yoast används (is_plugin_active(wordpress-seo))
 // TA bort license, config-sample och readme vid request (inte varje gång pluginet laddas!)
 // Länk till options-php o liknande hidden features
