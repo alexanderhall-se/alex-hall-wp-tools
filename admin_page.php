@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) or die( 'blocking direct access to plugin PHP file' );
 
+// Ta bort detta
+
 // Skapa länk bland "Actions" i plugin-listan
 function ahwpt_plugin_settings_link( $links ){
   $_link = '<a href="options-general.php?page=ahwpt_adminlink">Inställningar</a><!--'.print_r($links).'-->';
