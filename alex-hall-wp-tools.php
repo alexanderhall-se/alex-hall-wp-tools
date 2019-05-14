@@ -2,7 +2,7 @@
 /*
 Plugin Name:  Alex Hall Wordpress tools
 Description:  Ta bort onödigt Wordpress-skit!
-Version:      20190201
+Version:      20190514
 Author:       Alexander Hall
 Author URI:   https://alexanderhall.se/
 */
